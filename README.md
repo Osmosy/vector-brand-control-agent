@@ -6,6 +6,7 @@
 
 ![Экосистема Vector](https://img.shields.io/badge/экосистема-Vector-2f6bff)
 ![Лицензия MIT](https://img.shields.io/badge/лицензия-MIT-green)
+![Навыков 2](https://img.shields.io/badge/навыков-2-blue)
 ![Промптов 30](https://img.shields.io/badge/промптов-30-blue)
 ![Классов сценариев 6](https://img.shields.io/badge/классов_сценариев-6-blue)
 
@@ -17,8 +18,10 @@
 
 **Документация:** [agent-description.md](agent-description.md) ·
 [SKILL.md](https://github.com/Osmosy/vector-brand-control-agent/blob/main/skills/vector-brand-control-agent/SKILL.md) ·
+[разбор роста конкурента](https://github.com/Osmosy/vector-brand-control-agent/blob/main/skills/vector-growth-teardown/SKILL.md) ·
 [набор промптов](https://github.com/Osmosy/vector-brand-control-agent/blob/main/skills/vector-brand-control-agent/templates/prompts.csv) ·
-[скрипт скоринга](https://github.com/Osmosy/vector-brand-control-agent/blob/main/skills/vector-brand-control-agent/scripts/geo_score.py)
+[скрипт скоринга](https://github.com/Osmosy/vector-brand-control-agent/blob/main/skills/vector-brand-control-agent/scripts/geo_score.py) ·
+[участие](CONTRIBUTING.md) · [набор для проверки](docs/for-review.md)
 
 Ссылки на `skills/` — абсолютные намеренно: этот каталог исключён из сборки Pages
 (`_config.yml`), и относительная ссылка на опубликованном сайте даёт 404. Валидатор такую
@@ -100,6 +103,7 @@ brand.json ─► prompts.csv ─► замер: 3 движка × 3 повто�
 ```bash
 git clone https://github.com/Osmosy/vector-brand-control-agent
 cp -r vector-brand-control-agent/skills/vector-brand-control-agent ~/.hermes/skills/
+cp -r vector-brand-control-agent/skills/vector-growth-teardown ~/.hermes/skills/
 ```
 
 Проверить скоринг на образце (36 синтетических ответов, 3 движка, 4 промпта):
@@ -119,11 +123,15 @@ python3 skills/vector-brand-control-agent/scripts/geo_score.py \
 vector-brand-control-agent/
   README.md                       этот файл
   agent-description.md            короткое описание для агента и состав
+  CONTRIBUTING.md                 правила правки и гейты перед PR
   NOTICE.md                       происхождение текстов и списка сервисов
   LICENSE                         MIT
   _config.yml                     конфиг Pages (без него шапка README не рендерится)
   assets/vector-logo.png          знак экосистемы, побайтово общий с другими репозиториями
+  docs/for-review.md              набор для внешней проверки: файлы, хеши, ключевые числа
+  docs/SHA256SUMS                 полные хеши набора (формат sha256sum)
   scripts/validate.py             проверка состава, ссылок и чисел в документации
+  scripts/build_for_review.py     сборка и сверка набора для внешней проверки
   tests/test_geo_score.py         тесты скоринга (unittest, без зависимостей)
   skills/vector-brand-control-agent/
     SKILL.md                      маршрут: быстрая проверка, полный замер, метрики, грабли, чек-лист
@@ -132,6 +140,38 @@ vector-brand-control-agent/
     templates/prompts-quick.csv   8 промптов быстрой проверки
     templates/prompts.csv         30 промптов в 6 классах сценариев
     templates/measurements-sample.csv   образец разметки
+  skills/vector-growth-teardown/
+    SKILL.md                      разбор роста конкурента: два профиля рынка, слои, таймлайн
+    scripts/teardown_check.py     проверка брифа и таймлайна: скачки, ходы, разметка
+    scripts/deep_link.py          ссылки «одно сообщение» для ChatGPT и Claude
+    scripts/pack_skill.sh         ZIP навыка для загрузки в ChatGPT Skills и Claude Skills
+    templates/teardown.json       бриф разбора: компания, два конкурента, окно, бюджет
+    templates/timeline-sample.csv образец таймлайна
+  tests/test_geo_score.py         тесты скоринга (unittest, без зависимостей)
+  tests/test_teardown_check.py    тесты проверки таймлайна
+  tests/test_teardown_skill.py    сверка навыка разбора с деревом и реестром источников
+  tests/test_for_review.py        сборка, сверка и мутации набора для проверки
+```
+
+## Второй навык: разбор роста конкурента
+
+`skills/vector-growth-teardown/` отвечает на другой вопрос, чем основной навык: не «что советуют
+нейросети», а «когда конкурент вырос, что он сделал и что из этого можно повторить». Метод —
+датированный таймлайн поискового интереса бренда и двух конкурентов за два года, ход рядом с
+каждым скачком, таблица рекламы по каналам, пять приёмов с доказательством.
+
+Режим выбирается по рынку, а не по бюджету: каталог данных Firecrawl Alexandria собран под US/EU,
+и для российского бренда из девяти слоёв работают три — поисковый интерес, трафик с ключами и
+сам сайт. Реклама, подкасты, раунды и найм по РФ через каталог не собираются; такие слои идут
+строкой «данных нет» с причиной и добираются вручную. Числа — в `references/data-sources.md`,
+сняты с живого тиража 03.12.2026.
+
+Проверка таймлайна до отчёта:
+
+```bash
+python3 skills/vector-growth-teardown/scripts/teardown_check.py \
+  --teardown skills/vector-growth-teardown/templates/teardown.json \
+  --timeline skills/vector-growth-teardown/templates/timeline-sample.csv
 ```
 
 ## Ключевые решения и грабли
@@ -172,15 +212,20 @@ vector-brand-control-agent/
 
 ```bash
 python3 scripts/validate.py                     # состав, ссылки, числа: 0 находок
-python3 -m unittest discover -s tests -q        # тесты скоринга
+python3 -m unittest discover -s tests -q        # скоринг, проверка таймлайна, сверка навыков
+python3 scripts/build_for_review.py             # пересобрать набор для внешней проверки
+python3 scripts/build_for_review.py --check     # набор совпадает с деревом
 ```
 
-CI выполняет те же две команды на каждый push и pull request.
+CI выполняет первые две команды на каждый push и pull request; свежесть набора проверяет
+тест `tests/test_for_review.py`, поэтому устаревший `docs/for-review.md` тоже валит сборку.
+Порядок правки и полный список гейтов — [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Журнал версий
 
 | Дата | Версия | Что изменилось |
 |---|---|---|
+| 2026-12-03 | 1.6.0 | второй навык `vector-growth-teardown`: датированный таймлайн роста конкурента, два профиля рынка (global и RU) с честной строкой «данных нет», реестр источников с ценами на 03.12.2026, проверка таймлайна `teardown_check.py`, deep-link для ChatGPT и Claude, ZIP для загрузки навыка; оформление по правилам экосистемы: `CONTRIBUTING.md`, набор для внешней проверки `docs/for-review.md` + `SHA256SUMS` со сверкой в тесте, бейдж «навыков-N», валидатор проверяет оба навыка |
 | 2026-11-16 | 1.5.0 | быстрая проверка обходит все сервисы таблицы и учитывает все сработавшие: статусы попытки, реестр `quick/services.md`, один вопрос пользователю о регистрации, сводка без усреднения |
 | 2026-11-16 | 1.4.0 | быстрая проверка идёт через GEO-сервис (лестница выбора, запись `quick/service-*.md`), свои промпты — резерв и добор; в таблице сервисов — заявленные движки и бесплатный вход на 16.11.2026; линия сервиса для недоступных движков в полном замере |
 | 2026-11-16 | 1.3.0 | два режима: быстрая проверка по умолчанию (8 промптов, счёт без процентов, вердикт на странице) и полный замер вторым этапом; шаблон `prompts-quick.csv`; условия перехода, грабли и чек-лист быстрой проверки |

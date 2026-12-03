@@ -23,7 +23,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKILL = "vector-brand-control-agent"
+SKILLS = ("vector-brand-control-agent", "vector-growth-teardown")
+SKILL = SKILLS[0]
 SKILL_DIR = os.path.join(ROOT, "skills", SKILL)
 TEMPLATES = os.path.join(SKILL_DIR, "templates")
 SCORER_PATH = os.path.join(SKILL_DIR, "scripts", "geo_score.py")
@@ -73,18 +74,19 @@ def strip_fences(text):
 # ---------------------------------------------------------------- frontmatter
 
 
-def check_skill():
-    path = os.path.join(SKILL_DIR, "SKILL.md")
+def check_skill(name):
+    directory = os.path.join(ROOT, "skills", name)
+    path = os.path.join(directory, "SKILL.md")
     if not os.path.isfile(path):
-        fail("skill/SKILL.md", "missing")
+        fail(f"skill/SKILL.md [{name}]", "missing")
         return None
     text = read(path)
     if not text.startswith("---"):
-        fail("skill/frontmatter", "file must start with '---'")
+        fail(f"skill/frontmatter [{name}]", "file must start with '---'")
         return None
     match = re.search(r"\n---\s*\n", text[3:])
     if not match:
-        fail("skill/frontmatter", "no closing '---'")
+        fail(f"skill/frontmatter [{name}]", "no closing '---'")
         return None
     front = text[3 : match.start() + 3]
     fields = {}
@@ -92,37 +94,38 @@ def check_skill():
         if ":" in line and not line.startswith(" "):
             key, value = line.split(":", 1)
             fields[key.strip()] = value.strip().strip('"').strip("'")
-    name = fields.get("name", "")
+    name_field = fields.get("name", "")
     description = fields.get("description", "")
     body = text[match.end() + 3 :].strip()
-    if name != SKILL:
-        fail("skill/name", f"frontmatter name '{name}' != directory '{SKILL}'")
+    if name_field != name:
+        fail(f"skill/name [{name}]", f"frontmatter name '{name_field}' != directory '{name}'")
     else:
-        ok("skill/name", name)
+        ok(f"skill/name [{name}]", name_field)
     if not description:
-        fail("skill/description", "empty")
+        fail(f"skill/description [{name}]", "empty")
     elif len(description) > 60:
-        fail("skill/description", f"{len(description)} chars > 60")
+        fail(f"skill/description [{name}]", f"{len(description)} chars > 60")
     else:
-        ok("skill/description", f"{len(description)} chars")
+        ok(f"skill/description [{name}]", f"{len(description)} chars")
     if not body:
-        fail("skill/body", "empty body after frontmatter")
+        fail(f"skill/body [{name}]", "empty body after frontmatter")
     else:
-        ok("skill/body", f"{len(body)} chars")
+        ok(f"skill/body [{name}]", f"{len(body)} chars")
     return text
 
 
-def check_skill_references(skill_text):
+def check_skill_references(name, skill_text):
     if skill_text is None:
         return
+    directory = os.path.join(ROOT, "skills", name)
     referenced = set()
     for pattern in (r"`((?:templates|scripts|references|assets)/[^`\s]+)`",):
         referenced.update(re.findall(pattern, skill_text))
-    missing = sorted(item for item in referenced if not os.path.exists(os.path.join(SKILL_DIR, item)))
+    missing = sorted(item for item in referenced if not os.path.exists(os.path.join(directory, item)))
     if missing:
-        fail("skill/references", "missing: " + ", ".join(missing))
+        fail(f"skill/references [{name}]", "missing: " + ", ".join(missing))
     else:
-        ok("skill/references", f"{len(referenced)} paths resolve")
+        ok(f"skill/references [{name}]", f"{len(referenced)} paths resolve")
 
 
 # ------------------------------------------------------------------ prompt set
@@ -404,13 +407,33 @@ def check_json():
         ok("brand.json", "keys and competitor list present")
 
 
+def check_badges():
+    """Бейдж «навыков-N» в README — проверяемое утверждение, а не украшение."""
+    readme = read(os.path.join(ROOT, "README.md"))
+    directory = os.path.join(ROOT, "skills")
+    skills = [
+        name for name in os.listdir(directory)
+        if os.path.isfile(os.path.join(directory, name, "SKILL.md"))
+    ]
+    match = re.search(r"навыков-(\d+)", readme)
+    if not match:
+        fail("counts/badges", "в README нет бейджа «навыков-N»")
+    elif int(match.group(1)) != len(skills):
+        fail("counts/badges", f"навыков: doc {match.group(1)}, tree {len(skills)}")
+    else:
+        ok("counts/badges", f"навыков-{len(skills)}")
+
+
 def main():
     required = [
         "README.md",
         "agent-description.md",
         "NOTICE.md",
         "LICENSE",
+        "CONTRIBUTING.md",
         "_config.yml",
+        os.path.join("docs", "for-review.md"),
+        os.path.join("docs", "SHA256SUMS"),
         os.path.join("skills", SKILL, "SKILL.md"),
     ]
     missing = [name for name in required if not os.path.isfile(os.path.join(ROOT, name))]
@@ -418,12 +441,14 @@ def main():
         print("FAIL input — missing: " + ", ".join(missing))
         return 2
 
-    skill_text = check_skill()
-    check_skill_references(skill_text)
+    for name in SKILLS:
+        skill_text = check_skill(name)
+        check_skill_references(name, skill_text)
     prompts, classes = check_prompts()
     engines = check_sample()
     if prompts is not None and classes is not None and engines is not None:
         check_counts(prompts, classes, engines)
+    check_badges()
     check_metrics()
     check_links()
     check_images()
