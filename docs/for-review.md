@@ -22,7 +22,7 @@
 | `CONTRIBUTING.md` | 5373 | `487c2456279eecfa…` |
 | `LICENSE` | 1063 | `344a642357caf6ef…` |
 | `NOTICE.md` | 3668 | `88b821189d418295…` |
-| `README.md` | 21215 | `8311787d9f502334…` |
+| `README.md` | 21680 | `6e1da40fa5cb72be…` |
 | `_config.yml` | 295 | `5d59cb99b40e21ef…` |
 | `agent-description.md` | 4019 | `242b517df6dcf307…` |
 | `scripts/build_for_review.py` | 8815 | `8206ff6b4359bcfc…` |
@@ -37,8 +37,8 @@
 | `skills/vector-brand-control-agent/templates/prompts-quick.csv` | 831 | `78f4b1431b2e821c…` |
 | `skills/vector-brand-control-agent/templates/prompts-ru-meat.csv` | 3082 | `90c60ec0325c48c7…` |
 | `skills/vector-brand-control-agent/templates/prompts.csv` | 2733 | `5218303468e00923…` |
-| `skills/vector-growth-teardown/SKILL.md` | 22225 | `21d0e90274b447c1…` |
-| `skills/vector-growth-teardown/references/data-sources.md` | 6369 | `0c8f5056970d941e…` |
+| `skills/vector-growth-teardown/SKILL.md` | 24081 | `5d42ccbcbca614b2…` |
+| `skills/vector-growth-teardown/references/data-sources.md` | 6699 | `13dfff2811fce2bb…` |
 | `skills/vector-growth-teardown/references/prompt-one-message.md` | 4044 | `e25657807b228211…` |
 | `skills/vector-growth-teardown/scripts/deep_link.py` | 3308 | `8ad88aecf4cc1b42…` |
 | `skills/vector-growth-teardown/scripts/pack_skill.sh` | 1031 | `f4db1d1e27728d29…` |
@@ -64,7 +64,7 @@
 | Навык | Файлов | SKILL.md, байт |
 |---|---|---|
 | `vector-brand-control-agent` | 10 | 70682 |
-| `vector-growth-teardown` | 8 | 22225 |
+| `vector-growth-teardown` | 8 | 24081 |
 
 ## Гейты, которые проверяющий может прогнать сам
 
