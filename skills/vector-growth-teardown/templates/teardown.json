@@ -1,0 +1,33 @@
+{
+  "company": {
+    "name": "{company}",
+    "domain": "example.com",
+    "aliases": ["вариант написания"],
+    "geo": "RU",
+    "language": "ru",
+    "category_term": "{категория} — как покупатель называет то, что компания продаёт"
+  },
+  "rivals": [
+    {"name": "{rival_a}", "domain": "rival-a.com", "note": "прямой конкурент"},
+    {"name": "{rival_b}", "domain": "rival-b.com", "note": "соседняя ниша или второй по размеру"}
+  ],
+  "market": "ru",
+  "window": {
+    "from": "2025-01",
+    "to": "2026-11",
+    "jump_threshold": 30
+  },
+  "budget_credits": 100,
+  "layers": {
+    "trends": true,
+    "serpstat": true,
+    "dataforseo": false,
+    "news": true,
+    "funding": false,
+    "ads": false,
+    "podcasts": false,
+    "site": true,
+    "manual": ["вордстат", "vk", "telegram", "директ"]
+  },
+  "notes": "слои, выключенные здесь, в отчёт идут строкой «данных нет» с причиной"
+}
